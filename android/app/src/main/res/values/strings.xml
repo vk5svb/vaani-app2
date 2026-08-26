@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vaani</string>
+    <string name="title_activity_main">Vaani</string>
+    <string name="package_name">org.jyot.vaani</string>
+    <string name="custom_url_scheme">org.jyot.vaani</string>
+</resources>

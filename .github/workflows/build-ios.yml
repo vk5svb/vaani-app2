@@ -1,0 +1,59 @@
+name: Build Vaani iOS (unsigned IPA)
+
+# Manual trigger: GitHub -> Actions -> "Build Vaani iOS (unsigned IPA)" -> Run workflow.
+# The result installs ONLY via AltStore/SideStore/Sideloadly (they re-sign it with
+# YOUR Apple ID) or with a paid Apple Developer certificate. A stock iPhone will
+# refuse an unsigned IPA tapped directly - that is Apple policy, not a bug.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install web deps
+        run: npm ci
+
+      - name: Sync web app into the iOS project (runs pod install)
+        run: npx cap sync ios
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr vaani-unsigned.ipa Payload
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vaani-unsigned-ipa
+          path: vaani-unsigned.ipa
+
+      - name: Publish on Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-${{ github.run_number }}
+          name: Vaani iOS (unsigned, build ${{ github.run_number }})
+          body: |
+            Unsigned IPA - install via AltStore / SideStore / Sideloadly with your own
+            Apple ID (see README-ONE-CLICK.md, iPhone section). It cannot be installed
+            by tapping it directly; Apple requires per-device signing.
+          files: vaani-unsigned.ipa

@@ -1,0 +1,58 @@
+name: Build Vaani Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install web deps
+        run: npm ci
+
+      - name: Sync web app into the Android project
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk vaani.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vaani-apk
+          path: vaani.apk
+
+      - name: Publish download link (Releases page)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Vaani Android app (build ${{ github.run_number }})
+          body: |
+            One-click install file for Android: download **vaani.apk** below on the phone,
+            open it, allow "install unknown apps" for your browser when asked, install.
+            Permanent link to the newest build:
+            `https://github.com/${{ github.repository }}/releases/latest/download/vaani.apk`
+          files: vaani.apk

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vaani</title>
+<style>
+body{margin:0;font-family:system-ui;background:#faf9f6;color:#2a2621;display:grid;place-items:center;min-height:100vh}
+.box{text-align:center;max-width:520px;padding:28px}
+h1{font-family:Georgia,serif;font-weight:500;color:#c4633f}
+code{background:#f1eee7;border-radius:6px;padding:2px 7px;font-size:13px}
+button{font:inherit;background:#c4633f;color:#fff;border:none;border-radius:12px;padding:12px 26px;margin-top:14px}
+input{font:inherit;border:1px solid #d6cfc2;border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box;margin-top:8px}
+p{line-height:1.6;color:#7d766c;font-size:14px}#err{color:#b3402f;display:none}
+</style></head><body><div class="box">
+<h1>&#10022; Vaani</h1>
+<p id="msg">Looking for your Vaani server&hellip;</p>
+<p id="err">Not found. On this phone: open Termux and run <code>bash mobile/vaani-phone.sh</code>.<br>
+On another device: type its address below (shown in its terminal), e.g. <code>http://192.168.1.5:8000</code></p>
+<input id="addr" placeholder="http://localhost:8000" value="">
+<button onclick="go(true)">Connect</button>
+</div><script>
+var KEY='vaani_server', DEF='http://localhost:8000';
+document.getElementById('addr').value = localStorage.getItem(KEY) || DEF;
+function base(){var v=document.getElementById('addr').value.trim()||DEF;return v.replace(/\/+$/,'');}
+function go(save){
+  var b=base(); if(save) localStorage.setItem(KEY,b);
+  fetch(b+'/vaani-api/ping',{signal:AbortSignal.timeout(2500)})
+    .then(function(r){ if(r.ok) location.href=b+'/labdhi'; else fail(); })
+    .catch(fail);
+}
+function fail(){document.getElementById('msg').style.display='none';document.getElementById('err').style.display='block';}
+go(false);
+</script></body></html>

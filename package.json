@@ -1,0 +1,12 @@
+{
+  "name": "vaani-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native Android/iOS shell for the Vaani suite (loads the local Vaani server)",
+  "scripts": {
+    "android": "npx cap add android && npx cap sync android && npx cap open android",
+    "ios": "npx cap add ios && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": { "@capacitor/core": "^7.0.0" },
+  "devDependencies": { "@capacitor/cli": "^7.0.0", "@capacitor/android": "^7.0.0", "@capacitor/ios": "^7.0.0" }
+}
